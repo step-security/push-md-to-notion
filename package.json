@@ -1,6 +1,6 @@
 {
   "name": "push-md-to-notion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A github action for pushing markdown files to notion.",
   "main": "./lib/main.js",
   "scripts": {
@@ -26,9 +26,9 @@
     "typescript": "^5.8.3"
   },
   "dependencies": {
-    "@actions/core": "^1.11.1",
-    "@tryfabric/martian": "^1.2.0",
-    "axios": "^1.10.0",
+    "@actions/core": "^2.0.3",
+    "@tryfabric/martian": "^1.2.4",
+    "axios": "^1.19.0",
     "axios-retry": "^4.5.0",
     "gray-matter": "^4.0.3"
   }

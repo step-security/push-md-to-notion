@@ -17,11 +17,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@6c439dc8bdf85cadbbce9ed30d1c7b959517bc49 # v2.12.2
+        uses: step-security/harden-runner@ab7a9404c0f3da075243ca237b5fac12c98deaa5 # v2.19.3
         with:
           egress-policy: audit
 
       - name: 'Checkout Repository'
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: 'Dependency Review'
-        uses: actions/dependency-review-action@da24556b548a50705dd671f47852072ea4c105d9 # v4.7.1
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          # katex is a transitive dep via martian -> remark-math -> micromark-extension-math.
+          # Its vulnerable renderToString path is never invoked; martian only reads raw LaTeX
+          # text into Notion equation blocks. See osv-scanner.toml for the same rationale.
+          allow-ghsas: GHSA-f98w-7cxr-ff2h, GHSA-3wc5-fcw2-2329, GHSA-cg87-wmx4-v546, GHSA-64fm-8hw2-v72w
