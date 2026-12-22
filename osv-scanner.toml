@@ -13,3 +13,7 @@ reason = "Same unreachable katex renderToString path as GHSA-3wc5-fcw2-2329."
 [[IgnoredVulns]]
 id = "GHSA-f98w-7cxr-ff2h"
 reason = "Same unreachable katex renderToString path as GHSA-3wc5-fcw2-2329."
+
+[[IgnoredVulns]]
+id = "GHSA-238p-pmpm-9mq7"
+reason = "Same unreachable katex renderToString path as GHSA-3wc5-fcw2-2329."
