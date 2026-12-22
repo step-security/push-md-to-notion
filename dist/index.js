@@ -116,7 +116,7 @@ async function validateSubscription() {
 function getHeaders(notionToken) {
     return {
         Authorization: `Bearer ${notionToken}`,
-        'Notion-Version': '2022-06-28',
+        'Notion-Version': '2025-09-03',
     };
 }
 function getEditedMarkdownFiles() {
@@ -129,21 +129,8 @@ function getEditedMarkdownFiles() {
         .filter((fn) => fn.endsWith('.md') && fs_1.default.existsSync(fn));
     return changedMarkdownFiles;
 }
-async function getAllChildrenBlocks(blockId, token) {
-    let allBlocks = [];
-    let hasMore = true;
-    let startCursor = undefined;
-    while (hasMore) {
-        const response = await http_1.default.get('/blocks/' + blockId + '/children', {
-            headers: getHeaders(token),
-            params: startCursor ? { start_cursor: startCursor } : {},
-        });
-        const data = response.data;
-        allBlocks.push(...data.results.map((block) => block.id));
-        hasMore = data.has_more;
-        startCursor = data.next_cursor;
-    }
-    return allBlocks;
+async function clearNotionPage(pageId, notionToken) {
+    await http_1.default.patch(`/pages/${pageId}`, { erase_content: true }, { headers: getHeaders(notionToken) });
 }
 async function updateNotionPageTitle(pageId, newTitle, notionToken) {
     await http_1.default.patch(`/pages/${pageId}`, {
@@ -263,18 +250,13 @@ async function pushMdFilesToNotion(notionToken, dryRun) {
                     core.info('');
                 }
                 else {
+                    // Clear the page content in a single API call before writing
+                    core.info('Clearing page content');
+                    await clearNotionPage(parentBlockId, notionToken);
                     //update the title of the page if present
                     if (parsed_content.data.title) {
                         core.info('Updating page title');
                         await updateNotionPageTitle(parentBlockId, parsed_content.data.title, notionToken);
-                    }
-                    // Get all children blocks for current page and delete them
-                    core.info('Fetching current page from notion as blocks');
-                    const childrenBlockIds = await getAllChildrenBlocks(parentBlockId, notionToken);
-                    for (let blockId of childrenBlockIds) {
-                        await http_1.default.delete(`/blocks/${blockId}`, {
-                            headers: getHeaders(notionToken),
-                        });
                     }
                     //convert the markdown to content to notion blocks
                     const blocks = (0, martian_1.markdownToBlocks)(parsed_content.content);
